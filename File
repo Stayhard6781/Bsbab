@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photoslop - Galeri Fotografi Premium</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0e0e0f;
+            --secondary: #390007;
+            --accent: #fof4f5;
+            --accent-dark: #e8e0e2;
+            --text-light: #ffffff;
+            --text-dark: #333333;
+            --shadow: 0 8px 32px rgba(57, 0, 7, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, #1a1a1b 100%);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(14, 14, 15, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--accent);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+        }
+
+        .search-box {
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 50px;
+            padding: 0.8rem 1.5rem;
+            width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            width: 350px;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(250, 244, 245, 0.3);
+        }
+
+        .search-input {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            width: 100%;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-icon {
+            color: var(--accent);
+            margin-right: 0.5rem;
+        }
+
+        .profile-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), #5a000b);
+            border: 2px solid var(--accent);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .profile-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow);
+        }
+
+        /* Main Content */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 120px 2rem 2rem;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        /* Grid Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .photo-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(250, 244, 245, 0.2);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--shadow);
+            border-color: var(--accent);
+        }
+
+        .photo-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .photo-card:hover .photo-image {
+            transform: scale(1.05);
+        }
+
+        .photo-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(14, 14, 15, 0.9));
+            padding: 1.5rem;
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+        }
+
+        .photo-card:hover .photo-overlay {
+            transform: translateY(0);
+        }
+
+        .photo-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+        }
+
+        .photo-author {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .photo-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            background: rgba(250, 244, 245, 0.2);
+            border: none;
+            color: var(--text-light);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .action-btn:hover {
+            background: var(--accent);
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .action-btn.liked {
+            background: #ff4757;
+            color: white;
+        }
+
+        .action-btn.saved {
+            background: #ffa502;
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(14, 14, 15, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 900px;
+            max-height: 90vh;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            backdrop-filter: blur(20px);
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+        }
+
+        .modal-details {
+            padding: 2rem;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(250, 244, 245, 0.3);
+            border: none;
+            color: var(--text-light);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Comments */
+        .comments-section {
+            margin-top: 1.5rem;
+        }
+
+        .comment {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .comment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), #5a000b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .comment-content {
+            flex: 1;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 0.3rem;
+        }
+
+        .comment-text {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .add-comment {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .comment-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 25px;
+            padding: 0.8rem 1.5rem;
+            color: var(--text-light);
+            outline: none;
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 2rem;
+            background: rgba(14, 14, 15, 0.98);
+            border: 1px solid var(--accent);
+            border-radius: 15px;
+            padding: 1rem;
+            min-width: 200px;
+            display: none;
+            backdrop-filter: blur(20px);
+        }
+
+        .profile-dropdown.active {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1rem;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(250, 244, 245, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+
+            .search-box {
+                width: 200px;
+            }
+
+            .search-box:focus-within {
+                width: 250px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 1.5rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(250, 244, 245, 0.3);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <div class="logo">Photoslop</div>
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                <li><a href="#" class="nav-link" data-page="publisher">Publisher</a></li>
+                <li><a href="#" class="nav-link" data-page="personal">Personal</a></li>
+                <li><a href="#" class="nav-link" data-page="settings">Settings</a></li>
+            </ul>
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-input" placeholder="Cari foto indah..." id="searchInput">
+            </div>
+            <div class="profile-btn" id="profileBtn">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="profile-dropdown" id="profileDropdown">
+                <a href="#" class="dropdown-item" data-modal="login">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login
+                </a>
+                <a href="#" class="dropdown-item" data-account="publisher">
+                    <i class="fas fa-camera"></i>
+                    Publisher Mode
+                </a>
+                <a href="#" class="dropdown-item" data-account="personal">
+                    <i class="fas fa-heart"></i>
+                    Personal Collection
+                </a>
+                <a href="#" class="dropdown-item" data-modal="settings">
+                    <i class="fas fa-cog"></i>
+                    Settings
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <section class="hero-section">
+            <h1 class="hero-title">Temukan Karya Fotografi<br>yang Menginspirasi</h1>
+            <p style="color: rgba(255,255,255,0.8); font-size: 1.2rem;">Galeri foto premium dengan desain ala Pinterest & Cosmos</p>
+        </section>
+
+        <div id="galleryContainer">
+            <!-- Gallery will be populated by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Photo Modal -->
+    <div class="modal" id="photoModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModal">
+                <i class="fas fa-times"></i>
+            </button>
+            <img class="modal-image" id="modalImage" src="" alt="">
+            <div class="modal-details">
+                <h2 id="modalTitle"></h2>
+                <p id="modalAuthor" class="photo-author"></p>
+                <div class="photo-actions" id="modalActions">
+                    <!-- Actions will be populated -->
+                </div>
+                <div class="comments-section">
+                    <h3 style="margin-bottom: 1rem; color: var(--accent);">Komentar</h3>
+                    <div id="modalComments"></div>
+                    <div class="add-comment">
+                        <input type="text" class="comment-input" placeholder="Tambahkan komentar...">
+                        <button class="action-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample photo data
+        const photos = [
+            { id: 1, title: "Sunset di Pantai Parangtritis", author: "Adi Santoso", likes: 124, saves: 45, comments: 12, image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop" },
+            { id: 2, title: "Gunung Bromo Saat Fajar", author: "Rina Wijaya", likes: 89, saves: 32, comments: 8, image: "https://images.unsplash.com/photo-1518972553579-7f4e890f63b4?w=400&h=300&fit=crop" },
+            { id: 3, title: "Kota Tua Jakarta", author: "Budi Hartono", likes: 156, saves: 67, comments: 21, image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=400&h=300&fit=crop" },
+            { id: 4, title: "Danau Toba yang Misterius", author: "Sari Lestari", likes: 203, saves: 89, comments: 34, image: "https://images.unsplash.com/photo-1571845624911-41f0d3d5df9b?w=400&h=300&fit=crop" },
+            { id: 5, title: "Floral Minimalist", author: "Dina Putri", likes: 78, saves: 23, comments: 6, image: "https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?w=400&h=300&fit=crop" },
+            { id: 6, title: "Urban Nightscape", author: "Fajar Nugroho", likes: 145, saves: 56, comments: 18, image: "https://images.unsplash.com/photo-1479839672679-a46483c0e7c8?w=400&h=300&fit=crop" },
+            { id: 7, title: "Portrait Emosi", author: "Maya Sari", likes: 167, saves: 41,
+{ id: 7, title: "Portrait Emosi", author: "Maya Sari", likes: 167, saves: 41, comments: 15, image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=300&fit=crop" },
+            { id: 8, title: "Hutan Pinus Malino", author: "Ricky Pratama", likes: 98, saves: 34, comments: 9, image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=300&fit=crop" },
+            { id: 9, title: "Street Food Night Market", author: "Lina Melinda", likes: 112, saves: 28, comments: 11, image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400&h=300&fit=crop" },
+            { id: 10, title: "Air Terjun Madakaripura", author: "Agus Setiawan", likes: 234, saves: 78, comments: 29, image: "https://images.unsplash.com/photo-1572125791174-d4ec95f362ef?w=400&h=300&fit=crop" },
+            { id: 11, title: "Architecture Minimal", author: "Tina Rahayu", likes: 89, saves: 22, comments: 7, image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400&h=300&fit=crop" },
+            { id: 12, title: "Golden Hour Beach", author: "Hendra Kurniawan", likes: 198, saves: 65, comments: 24, image: "https://images.unsplash.com/photo-1501436513145-30f24e19fcc8?w=400&h=300&fit=crop" },
+            { id: 13, title: "Wildlife Safari", author: "Dewi Sartika", likes: 156, saves: 49, comments: 19, image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&h=300&fit=crop" },
+            { id: 14, title: "Cafe Aesthetic", author: "Bayu Ramadhan", likes: 134, saves: 37, comments: 14, image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop" },
+            { id: 15, title: "Mountain Reflection", author: "Citra Dewi", likes: 210, saves: 82, comments: 31, image: "https://images.unsplash.com/photo-1464822759023-fed622b4e435?w=400&h=300&fit=crop" },
+            { id: 16, title: "Food Photography", author: "Eko Prasetyo", likes: 76, saves: 19, comments: 5, image: "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=400&h=300&fit=crop" },
+            { id: 17, title: "Portrait Studio", author: "Nadia Fitri", likes: 143, saves: 38, comments: 16, image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=300&fit=crop" },
+            { id: 18, title: "Landscape Drone", author: "Gatot Subroto", likes: 189, saves: 54, comments: 22, image: "https://images.unsplash.com/photo-1464822759023-fed622b4e435?w=400&h=300&fit=crop" }
+        ];
+
+        // State
+        let filteredPhotos = [...photos];
+        let currentUserLikes = new Set();
+        let currentUserSaves = new Set();
+        let currentModalPhoto = null;
+
+        // DOM Elements
+        const galleryContainer = document.getElementById('galleryContainer');
+        const searchInput = document.getElementById('searchInput');
+        const photoModal = document.getElementById('photoModal');
+        const modalImage = document.getElementById('modalImage');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalAuthor = document.getElementById('modalAuthor');
+        const modalActions = document.getElementById('modalActions');
+        const modalComments = document.getElementById('modalComments');
+        const closeModal = document.getElementById('closeModal');
+        const profileBtn = document.getElementById('profileBtn');
+        const profileDropdown = document.getElementById('profileDropdown');
+
+        // Sample comments for each photo
+        const sampleComments = {
+            1: [
+                { author: "Andi", text: "Sunset yang luar biasa! 📸✨", time: "2 jam lalu" },
+                { author: "Siti", text: "Warna-warni yang memukau!", time: "5 jam lalu" }
+            ],
+            2: [
+                { author: "Bambang", text: "Bromo selalu indah di pagi hari", time: "1 hari lalu" },
+                { author: "Ratih", text: "Perfect timing!", time: "2 hari lalu" }
+            ],
+            10: [
+                { author: "Joko", text: "Air terjun paling indah di Jawa Timur", time: "3 jam lalu" },
+                { author: "Maria", text: "Mau ke sini weekend ini 🏞️", time: "6 jam lalu" }
+            ]
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderGallery();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Search
+            searchInput.addEventListener('input', debounce(handleSearch, 300));
+
+            // Navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    setActiveNav(link);
+                    handlePageChange(link.dataset.page);
+                });
+            });
+
+            // Profile dropdown
+            profileBtn.addEventListener('click', toggleProfileDropdown);
+            document.addEventListener('click', (e) => {
+                if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                    profileDropdown.classList.remove('active');
+                }
+            });
+
+            // Profile dropdown items
+            document.querySelectorAll('.dropdown-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const action = item.dataset.modal || item.dataset.account;
+                    if (action === 'publisher' || action === 'personal') {
+                        showAccountPage(action);
+                    }
+                });
+            });
+
+            // Modal events
+            closeModal.addEventListener('click', closeModalHandler);
+            photoModal.addEventListener('click', (e) => {
+                if (e.target === photoModal) closeModalHandler();
+            });
+
+            // Comment submission
+            document.querySelector('.add-comment button').addEventListener('click', addComment);
+        }
+
+        function renderGallery(photosToRender = filteredPhotos) {
+            galleryContainer.innerHTML = '';
+            
+            if (photosToRender.length === 0) {
+                galleryContainer.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-search" style="font-size: 4rem; color: rgba(255,255,255,0.3); margin-bottom: 1rem;"></i>
+                        <h2 style="font-size: 1.5rem; margin-bottom: 1rem;">Tidak ada hasil ditemukan</h2>
+                        <p>Coba cari dengan kata kunci lain</p>
+                    </div>
+                `;
+                return;
+            }
+
+            photosToRender.forEach(photo => {
+                const photoCard = createPhotoCard(photo);
+                galleryContainer.appendChild(photoCard);
+            });
+        }
+
+        function createPhotoCard(photo) {
+            const card = document.createElement('div');
+            card.className = 'photo-card';
+            card.dataset.photoId = photo.id;
+            card.innerHTML = `
+                <img src="${photo.image}" alt="${photo.title}" class="photo-image" loading="lazy">
+                <div class="photo-overlay">
+                    <h3 class="photo-title">${photo.title}</h3>
+                    <p class="photo-author">by ${photo.author}</p>
+                    <div class="photo-actions">
+                        <button class="action-btn ${currentUserLikes.has(photo.id) ? 'liked' : ''}" data-action="like">
+                            <i class="fas fa-heart"></i>
+                            <span style="margin-left: 0.3rem;">${photo.likes}</span>
+                        </button>
+                        <button class="action-btn ${currentUserSaves.has(photo.id) ? 'saved' : ''}" data-action="save">
+                            <i class="fas fa-bookmark"></i>
+                            <span style="margin-left: 0.3rem;">${photo.saves}</span>
+                        </button>
+                        <button class="action-btn" data-action="comment">
+                            <i class="fas fa-comment"></i>
+                            <span style="margin-left: 0.3rem;">${photo.comments}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Event listeners for card
+            card.querySelectorAll('.action-btn').forEach(btn => {
+                btn.addEventListener('click', handleActionClick);
+            });
+            card.addEventListener('click', (e) => {
+                if (!e.target.closest('.action-btn')) {
+                    openPhotoModal(photo);
+                }
+            });
+
+            return card;
+        }
+
+        function handleSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+            filteredPhotos = photos.filter(photo => 
+                photo.title.toLowerCase().includes(query) ||
+                photo.author.toLowerCase().includes(query)
+            );
+            renderGallery();
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        function handleActionClick(e) {
+            e.stopPropagation();
+            const btn = e.currentTarget;
+            const photoId = parseInt(btn.closest('.photo-card').dataset.photoId);
+            const action = btn.dataset.action;
+            const photo = photos.find(p => p.id === photoId);
+
+            if (action === 'like') {
+                toggleLike(photoId, btn);
+            } else if (action === 'save') {
+                toggleSave(photoId, btn);
+            }
+        }
+
+        function toggleLike(photoId, btn) {
+            if (currentUserLikes.has(photoId)) {
+                currentUserLikes.delete(photoId);
+                photos.find(p => p.id === photoId).likes--;
+                btn.classList.remove('liked');
+            } else {
+                currentUserLikes.add(photoId);
+                photos.find(p => p.id === photoId).likes++;
+                btn.classList.add('liked');
+            }
+            updateActionCount(btn, photos.find(p => p.id === photoId).likes);
+            renderGallery();
+        }
+
+        function toggleSave(photoId, btn) {
+            if (currentUserSaves.has(photoId)) {
+                currentUserSaves.delete(photoId);
+                photos.find(p => p.id === photoId).saves--;
+                btn.classList.remove('saved');
+            } else {
+                currentUserSaves.add(photoId);
+                photos.find(p => p.id === photoId).saves++;
+                btn.classList.add('saved');
+            }
+            updateActionCount(btn, photos.find(p => p.id === photoId).saves);
+            renderGallery();
+        }
+
+        function updateActionCount(btn, count) {
+            const span = btn.querySelector('span');
+            if (span) span.textContent = count;
+        }
+
+        function openPhotoModal(photo) {
+            currentModalPhoto = photo;
+            modalImage.src = photo.image;
+            modalTitle.textContent = photo.title;
+            modalAuthor.textContent = `by ${photo.author}`;
+            
+            // Update modal actions
+            modalActions.innerHTML = `
+                <button class="action-btn ${currentUserLikes.has(photo.id) ? 'liked' : ''}" data-action="like">
+                    <i class="fas fa-heart"></i>
+                    <span>${photo.likes}</span>
+                </button>
+                <button class="action-btn ${currentUserSaves.has(photo.id) ? 'saved' : ''}" data-action="save">
+                    <i class="fas fa-bookmark"></i>
+                    <span>${photo.saves}</span>
+                </button>
+                <button class="action-btn" data-action="comment">
+                    <i class="fas fa-comment"></i>
+                    <span>${photo.comments}</span>
+                </button>
+            `;
+            
+            // Render comments
+            renderModalComments(photo);
+            
+            photoModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function renderModalComments(photo) {
+            const comments = sampleComments[photo.id] || [];
+            modalComments.innerHTML = comments.map(comment => `
+                <div class="comment">
+                    <div class="comment-avatar">${comment.author[0].toUpperCase()}</div>
+                    <div class="comment-content">
+                        <div class="comment-author">${comment.author}</div>
+                        <div class="comment-text">${comment.text}</div>
+                        <div style="font-size: 0.8rem; color: rgba(255,255,255,0.5);">${comment.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addComment() {
+            if (!currentModalPhoto || !document.querySelector('.comment-input').value.trim()) return;
+            
+            const input = document.querySelector('.comment-input');
+            const newComment = {
+                author: "You",
+                text: input.value.trim(),
+                time: "Baru saja"
+            };
+            
+            if (!sampleComments[currentModalPhoto.id]) {
+                sampleComments[currentModalPhoto.id] = [];
+            }
+            sampleComments[currentModalPhoto.id].unshift(newComment);
+            
+            currentModalPhoto.comments++;
+            input.value = '';
+            renderModalComments(currentModalPhoto);
+            renderGallery();
+        }
+
+        function closeModalHandler() {
+            photoModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            currentModalPhoto = null;
+        }
+
+        function setActiveNav(activeLink) {
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            activeLink.classList.add('active');
+        }
+
+        function toggleProfileDropdown() {
+            profileDropdown.classList.toggle('active');
+        }
+
+        function handlePageChange(page) {
+            // Simulate page change
+            if (page === 'home') {
+                filteredPhotos = [...photos];
+                renderGallery();
+            } else if (page === 'publisher') {
+                showPublisherPage();
+            } else if (page === 'personal') {
+                showPersonalPage();
+            } else if (page === 'settings') {
+                showSettingsPage();
+            }
+        }
+
+        function showPublisherPage() {
+            galleryContainer.innerHTML = `
+                <div style="text-align: center; padding: 4rem 2rem;">
+                    <i class="fas fa-camera" style="font-size: 5rem; color: var(--accent); margin-bottom: 2rem;"></i>
+                    <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Publisher Dashboard</h2>
+                    <p style="color: rgba(255,255,255,0.8); font-size: 1.2rem;">Upload karya fotografi Anda dan bagikan ke seluruh dunia</p>
+                    <div style="margin-top: 2rem;">
+                        <button style="background: var(--secondary); color: var(--accent); padding: 1rem 2rem; border: none; border-radius: 50px; font-size: 1.1rem; cursor: pointer; margin: 0 1rem;">
+                            <i class="fas fa-plus"></i> Upload Foto Baru
+                        </button>
+                        <button style="background: rgba(250,244,245,0.2); color: var(--text-light); padding: 1rem 2rem; border: 1px solid var(--accent); border-radius: 50px; font-size: 1.1rem; cursor: pointer;">
+                            Analytics
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showPersonalPage() {
+            const savedPhotos = photos.filter(p => currentUserSaves.has(p.id));
+            galleryContainer.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2 style="font-size: 2.5rem; background: linear-gradient(135deg, var(--accent), #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Koleksi Pribadi (${savedPhotos.length})</h2>
+                </div>
+            `;
+            renderGallery(savedPhotos);
+        }
+
+        function showAccountPage(type) {
+            profileDropdown.classList.remove('active');
+            if (type === 'publisher') {
+                showPublisherPage();
+            } else if (type === 'personal') {
+                showPersonalPage();
+            }
+        }
+
+        function showSettingsPage() {
+            galleryContainer.innerHTML = `
+                <div style="max-width: 600px; margin: 0 auto; padding: 4rem 2rem;">
+                    <h2 style="font-size: 2.5rem; text-align: center; margin-bottom: 3rem; background: linear-gradient(135deg, var(--accent), #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Pengaturan</h2>
+                    
+                    <div style="background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 20px; border: 1px solid var(--accent); margin-bottom: 2rem;">
+                        <h3 style="margin-bottom: 1rem; color: var(--accent);">Akun</h3>
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--secondary), #5a000b); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;">JD</div>
+                            <div>
+                                <div style="font-size: 1.2rem; font-weight:
+font-weight: 600;">John Doe</div>
+                                <div style="color: rgba(255,255,255,0.6);">john.doe@email.com</div>
+                            </div>
+                        </div>
+                        <button style="width: 100%; background: var(--secondary); color: var(--accent); padding: 1rem; border: none; border-radius: 15px; font-size: 1rem; cursor: pointer; margin-bottom: 1rem;">
+                            Edit Profil
+                        </button>
+                        <button style="width: 100%; background: rgba(255,0,0,0.2); color: #ff4757; padding: 1rem; border: 1px solid #ff4757; border-radius: 15px; font-size: 1rem; cursor: pointer;">
+                            Keluar
+                        </button>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 20px; border: 1px solid var(--accent);">
+                        <h3 style="margin-bottom: 1.5rem; color: var(--accent);">Preferensi</h3>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 1rem; cursor: pointer;">
+                                <input type="checkbox" checked style="width: 20px; height: 20px; accent-color: var(--accent);">
+                                <span>Notifikasi Like & Komentar</span>
+                            </label>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 1rem; cursor: pointer;">
+                                <input type="checkbox" checked style="width: 20px; height: 20px; accent-color: var(--accent);">
+                                <span>Mode Gelap</span>
+                            </label>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 1rem; cursor: pointer;">
+                                <input type="checkbox" style="width: 20px; height: 20px; accent-color: var(--accent);">
+                                <span>Auto-save Koleksi</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Simulate some initial interactions
+        setTimeout(() => {
+            currentUserLikes.add(1);
+            currentUserLikes.add(4);
+            currentUserLikes.add(10);
+            currentUserSaves.add(2);
+            currentUserSaves.add(7);
+            currentUserSaves.add(15);
+            renderGallery();
+        }, 500);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && photoModal.classList.contains('active')) {
+                closeModalHandler();
+            }
+        });
+
+        // Smooth scroll behavior
+        document.documentElement.style.scrollBehavior = 'smooth';
+
+        console.log('Photoslop loaded successfully! 🚀');
+        console.log(`Total photos: ${photos.length}`);
+        console.log('Fitur tersedia: Search, Like, Save, Comment, Modal, Responsive, Dark Mode');
+    </script>
+</body>
+</html>
